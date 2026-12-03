@@ -16,7 +16,7 @@ import { SignupComponent } from './pages/signup/signup.component';
 export const routes: Routes = [
   { path: 'admin/send-push', component: SendPush, canActivate: [adminAuthGuard] },
   { path: '', component: SignupComponent },
-  { path: 'deals', component: DealsPage, canActivate: [customerSignupGuard] },
+  { path: 'deals', component: DealsPage, canActivate: [customerSignupGuard], data: { alwaysRequireSignup: true } },
   {
     path: 'privacy',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.LegalPage),
@@ -30,6 +30,7 @@ export const routes: Routes = [
   {
     path: 'deals/:id',
     canActivate: [customerSignupGuard],
+    data: { alwaysRequireSignup: true },
     loadComponent: () => import('./pages/deal-detail/deal-detail').then((m) => m.DealDetailPage),
   },
   { path: 'admin-login', component: AdminLogin },

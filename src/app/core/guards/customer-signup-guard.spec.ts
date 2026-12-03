@@ -4,9 +4,9 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRo
 import { CUSTOMER_SIGNED_UP_KEY, PHONE_SIGNUP_GATE, customerSignupGuard, safeNextUrl } from './customer-signup-guard';
 
 describe('customerSignupGuard', () => {
-  const run = (url: string) =>
+  const run = (url: string, data: Record<string, unknown> = {}) =>
     TestBed.runInInjectionContext(() =>
-      customerSignupGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
+      customerSignupGuard({ data } as unknown as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
     );
 
   const switchedOn = PHONE_SIGNUP_GATE.enabled;
@@ -26,6 +26,16 @@ describe('customerSignupGuard', () => {
     PHONE_SIGNUP_GATE.enabled = false;
 
     expect(run('/home')).toBe(true);
+  });
+
+  it('still requires signup for Deals while the switch is off', () => {
+    PHONE_SIGNUP_GATE.enabled = false;
+
+    const result = run('/deals', { alwaysRequireSignup: true }) as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(result)).toBe('/?next=%2Fdeals');
+
+    localStorage.setItem(CUSTOMER_SIGNED_UP_KEY, 'true');
+    expect(run('/deals', { alwaysRequireSignup: true })).toBe(true);
   });
 
   it('sends a visitor who has not signed up to the signup page, remembering the page they wanted', () => {

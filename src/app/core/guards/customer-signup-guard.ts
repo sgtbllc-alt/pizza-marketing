@@ -20,8 +20,9 @@ export const PHONE_SIGNUP_GATE = { enabled: false };
  * This keeps casual visitors out; it is not a security boundary (the page code still
  * ships to every browser), so never put anything secret behind it.
  */
-export const customerSignupGuard: CanActivateFn = (_route, state) => {
-  if (!PHONE_SIGNUP_GATE.enabled) {
+export const customerSignupGuard: CanActivateFn = (route, state) => {
+  // Routes marked { data: { alwaysRequireSignup: true } } (Deals) need signup even while the switch is off.
+  if (!PHONE_SIGNUP_GATE.enabled && !route.data?.['alwaysRequireSignup']) {
     return true;
   }
 
