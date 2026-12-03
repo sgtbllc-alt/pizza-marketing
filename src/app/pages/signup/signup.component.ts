@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { CUSTOMER_SIGNED_UP_KEY, safeNextUrl } from '../../core/guards/customer-signup-guard';
 import { SeoService } from '../../core/seo/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { PUSH_PROMPT_DISMISSED_KEY } from '../../shared/push-prompt';
 import { MarketingApiService } from '../../services/marketing-api.service';
 
@@ -22,6 +23,7 @@ export class SignupComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
+  private readonly analytics = inject(AnalyticsService);
 
   protected readonly status = signal<SignupStatus>('idle');
   protected readonly statusMessage = signal('');
@@ -75,6 +77,8 @@ export class SignupComponent implements OnInit {
       .subscribe({
         next: (response) => {
           localStorage.setItem(CUSTOMER_SIGNED_UP_KEY, 'true');
+          // Counts signups only: never send the name or phone number to analytics.
+          this.analytics.event('sign_up', { method: 'phone', sms_consent: smsConsent });
           localStorage.setItem('customer_phone', normalizedPhone);
           // A fresh signup should always be offered notifications on the next page.
           localStorage.removeItem(PUSH_PROMPT_DISMISSED_KEY);

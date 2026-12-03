@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { STORE } from '../../core/data/store.data';
 import { SeoService } from '../../core/seo/seo.service';
+import { AnalyticsService } from '../../core/services/analytics.service';
 import { SiteFooter } from '../../shared/site-footer';
 import { SiteHeader } from '../../shared/site-header';
 
@@ -61,6 +62,8 @@ export type LegalDoc = 'privacy' | 'sms-terms';
           <li><strong>Notifications:</strong> if you turn on push notifications, a browser subscription that lets us
             send them to your device.</li>
           <li><strong>Basic technical data:</strong> information your browser sends when you visit, such as device type.</li>
+          <li><strong>Site usage (only if you accept cookies):</strong> which pages you visit and which buttons you tap,
+            such as Order or Call, measured with Google Analytics. We do not send your name or phone number to Google.</li>
         </ul>
 
         <h2>How we use it</h2>
@@ -69,6 +72,13 @@ export type LegalDoc = 'privacy' | 'sms-terms';
           <li>To track prize entries and rewards, and to contact winners.</li>
           <li>To run and improve this website.</li>
         </ul>
+
+        <h2>Analytics and cookies</h2>
+        <p>If you tap <strong>Accept</strong> on our cookie notice, we use Google Analytics, which sets cookies on your
+          device, to count visits and see how the site is used. Google processes this data on our behalf; see
+          <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">how Google
+          uses data from sites that use its services</a>. We have turned off Google's advertising features, and if you
+          tap <strong>No thanks</strong>, Google Analytics is not loaded at all.</p>
 
         <h2>Text messages</h2>
         <p>We send marketing texts only if you checked the consent box. Reply STOP to cancel or HELP for help.
@@ -85,6 +95,8 @@ export type LegalDoc = 'privacy' | 'sms-terms';
         <ul>
           <li>Reply STOP to any text to stop messages.</li>
           <li>Turn off push notifications in your browser or device settings.</li>
+          <li>Change your cookie choice at any time:
+            <button type="button" class="link-button" data-testid="change-cookie-choice" (click)="changeCookieChoice()">change cookie choice</button>.</li>
           <li>Ask us to see or delete your information by calling
             <a [href]="store.phoneHref">{{ store.phoneDisplay }}</a> or visiting the store.</li>
         </ul>
@@ -109,6 +121,7 @@ export type LegalDoc = 'privacy' | 'sms-terms';
     .updated { color: #6a5d57; font-size: 0.9rem; margin-top: 0; }
     a { color: #b2292e; font-weight: 700; }
     ul { padding-left: 20px; }
+    .link-button { padding: 0; border: 0; background: none; color: #b2292e; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
   `,
 })
 export class LegalPage implements OnInit {
@@ -116,9 +129,15 @@ export class LegalPage implements OnInit {
   private readonly seo = inject(SeoService);
 
   protected readonly store = STORE;
-  protected readonly updated = 'November 27, 2026';
+  private readonly analytics = inject(AnalyticsService);
+
+  protected readonly updated = 'December 2, 2026';
   protected readonly siteHost = new URL(STORE.siteUrl).host;
   protected readonly doc: LegalDoc = this.route.snapshot.data['doc'] ?? 'privacy';
+
+  protected changeCookieChoice(): void {
+    this.analytics.resetConsent();
+  }
 
   ngOnInit(): void {
     this.seo.set(

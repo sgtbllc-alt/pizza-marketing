@@ -15,6 +15,12 @@ export const STORE = {
   phoneHref: 'tel:+14086224755',
   /** Where every Order button goes. Opens in a new tab (rel="noopener"). */
   orderUrl: 'https://www.mountainmikespizza.com/locations/san-jose-monterey/',
+  /**
+   * Google Analytics 4 Measurement ID (looks like G-XXXXXXXXXX), from Admin → Data streams in Google Analytics.
+   * This is the property inside Google tag GTM-PFZVQ35M. Empty = analytics off.
+   * It is public by design (every visitor's browser sees it), so it is safe to keep here.
+   */
+  gaMeasurementId: 'G-98GDZDPXM9',
   heroHeading: "Best Pizza in San Jose – Mountain Mike's Pizza",
   heroSubtext: 'Tikka Masala, Custom Request, Specials for Parties, Catering, Fundraising support',
   promoFallback: 'Unlock 30% OFF Now!',
