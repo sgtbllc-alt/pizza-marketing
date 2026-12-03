@@ -32,7 +32,8 @@ for (const route of clientRoutes) {
   }
 }
 
-// 2. Sitemap: the signup page + every pre-rendered (legal) page. Customer pages need a phone number, so they are not listed.
+// 2. Sitemap: the signup page + every pre-rendered page (Home and the blog are pre-rendered only while
+//    the phone signup requirement is off). Deals always needs signup, so it is never listed.
 const prerendered = Object.keys(JSON.parse(readFileSync(join(dist, 'prerendered-routes.json'), 'utf8')).routes);
 const blogData = readFileSync(join(root, 'src/app/core/data/blog.data.ts'), 'utf8');
 const postDates = Object.fromEntries(
