@@ -6,6 +6,13 @@ import { CanActivateFn, Router } from '@angular/router';
 export const CUSTOMER_SIGNED_UP_KEY = 'customer_signed_up';
 
 /**
+ * On/off switch for requiring signup before customer pages.
+ * OFF since 2026-12-02: signup fails while the Twilio key in Supabase is rejected (Twilio error 70051),
+ * so requiring it would lock every new customer out. Set back to true once signup works again.
+ */
+export const PHONE_SIGNUP_GATE = { enabled: false };
+
+/**
  * Customer pages are only for visitors who have signed up with a phone number.
  * Anyone else, including someone opening a direct link, is sent to the signup page,
  * which forwards them to the page they wanted once they sign up.
@@ -14,6 +21,10 @@ export const CUSTOMER_SIGNED_UP_KEY = 'customer_signed_up';
  * ships to every browser), so never put anything secret behind it.
  */
 export const customerSignupGuard: CanActivateFn = (_route, state) => {
+  if (!PHONE_SIGNUP_GATE.enabled) {
+    return true;
+  }
+
   const router = inject(Router);
 
   const signedUp =

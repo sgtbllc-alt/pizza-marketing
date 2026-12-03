@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 
-import { CUSTOMER_SIGNED_UP_KEY, customerSignupGuard, safeNextUrl } from './customer-signup-guard';
+import { CUSTOMER_SIGNED_UP_KEY, PHONE_SIGNUP_GATE, customerSignupGuard, safeNextUrl } from './customer-signup-guard';
 
 describe('customerSignupGuard', () => {
   const run = (url: string) =>
@@ -9,12 +9,24 @@ describe('customerSignupGuard', () => {
       customerSignupGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
     );
 
+  const switchedOn = PHONE_SIGNUP_GATE.enabled;
+
   beforeEach(() => {
+    PHONE_SIGNUP_GATE.enabled = true;
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
   });
 
-  afterEach(() => localStorage.clear());
+  afterEach(() => {
+    PHONE_SIGNUP_GATE.enabled = switchedOn;
+    localStorage.clear();
+  });
+
+  it('lets everyone through while the switch is off', () => {
+    PHONE_SIGNUP_GATE.enabled = false;
+
+    expect(run('/home')).toBe(true);
+  });
 
   it('sends a visitor who has not signed up to the signup page, remembering the page they wanted', () => {
     const result = run('/deals/abc') as UrlTree;
