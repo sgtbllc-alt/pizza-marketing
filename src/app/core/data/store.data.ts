@@ -13,7 +13,8 @@ export const STORE = {
   phoneE164: '+14086224755',
   phoneDisplay: '408-622-4755',
   phoneHref: 'tel:+14086224755',
-  orderUrl: 'https://order.adorapos.net/?id=LBW27',
+  /** Where every Order button goes. Opens in a new tab (rel="noopener"). */
+  orderUrl: 'https://www.mountainmikespizza.com/locations/san-jose-monterey/',
   heroHeading: "Best Pizza in San Jose – Mountain Mike's Pizza",
   heroSubtext: 'Tikka Masala, Custom Request, Specials for Parties, Catering, Fundraising support',
   promoFallback: 'Unlock 30% OFF Now!',
