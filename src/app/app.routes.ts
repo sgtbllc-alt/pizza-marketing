@@ -3,6 +3,7 @@ import { SendPush } from './pages/admin/send-push/send-push';
 
 import { LEGACY_REDIRECTS } from './core/data/legacy-urls.data';
 import { adminAuthGuard } from './core/guards/admin-auth-guard';
+import { customerSignupGuard } from './core/guards/customer-signup-guard';
 import { Admin } from './pages/admin/admin';
 import { AddOrder } from './pages/admin/add-order/add-order';
 import { Customers } from './pages/admin/customers/customers';
@@ -15,7 +16,7 @@ import { SignupComponent } from './pages/signup/signup.component';
 export const routes: Routes = [
   { path: 'admin/send-push', component: SendPush, canActivate: [adminAuthGuard] },
   { path: '', component: SignupComponent },
-  { path: 'deals', component: DealsPage },
+  { path: 'deals', component: DealsPage, canActivate: [customerSignupGuard] },
   {
     path: 'privacy',
     loadComponent: () => import('./pages/legal/legal').then((m) => m.LegalPage),
@@ -28,6 +29,7 @@ export const routes: Routes = [
   },
   {
     path: 'deals/:id',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/deal-detail/deal-detail').then((m) => m.DealDetailPage),
   },
   { path: 'admin-login', component: AdminLogin },
@@ -58,22 +60,27 @@ export const routes: Routes = [
   },
   {
     path: 'home',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/home/home').then((m) => m.HomePage),
   },
   {
     path: 'notifications',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/notifications/notifications').then((m) => m.NotificationsPage),
   },
   {
     path: 'call',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/call/call').then((m) => m.CallPage),
   },
   {
     path: 'blog',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/blog/blog').then((m) => m.BlogPage),
   },
   {
     path: 'blog/:slug',
+    canActivate: [customerSignupGuard],
     loadComponent: () => import('./pages/blog-post/blog-post').then((m) => m.BlogPostPage),
   },
   // Old WordPress addresses → new pages.

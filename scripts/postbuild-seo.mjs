@@ -21,7 +21,9 @@ const shell = join(browser, 'index.csr.html');
 if (!existsSync(join(browser, 'index.html'))) copyFileSync(shell, join(browser, 'index.html'));
 copyFileSync(shell, join(browser, '404.html'));
 // Client-rendered routes get their own copy so GitHub Pages answers 200 instead of 404.
-const clientRoutes = ['deals', 'call', 'notifications', 'admin', 'admin-login', 'admin/add-order', 'admin/deals', 'admin/customers', 'admin/send-deal', 'admin/send-push'];
+// Customer pages are client-rendered on purpose: only visitors who signed up with a phone number may see them.
+const blogSlugs = [...readFileSync(join(root, 'src/app/core/data/blog.data.ts'), 'utf8').matchAll(/"slug":\s*"([^"]+)"/g)].map((m) => m[1]);
+const clientRoutes = ['home', 'deals', 'call', 'notifications', 'blog', ...blogSlugs.map((slug) => `blog/${slug}`), 'admin', 'admin-login', 'admin/add-order', 'admin/deals', 'admin/customers', 'admin/send-deal', 'admin/send-push'];
 for (const route of clientRoutes) {
   const file = join(browser, route, 'index.html');
   if (!existsSync(file)) {
@@ -30,14 +32,14 @@ for (const route of clientRoutes) {
   }
 }
 
-// 2. Sitemap: client-rendered public pages + every pre-rendered page.
+// 2. Sitemap: the signup page + every pre-rendered (legal) page. Customer pages need a phone number, so they are not listed.
 const prerendered = Object.keys(JSON.parse(readFileSync(join(dist, 'prerendered-routes.json'), 'utf8')).routes);
 const blogData = readFileSync(join(root, 'src/app/core/data/blog.data.ts'), 'utf8');
 const postDates = Object.fromEntries(
   [...blogData.matchAll(/"slug":\s*"([^"]+)",[\s\S]*?"date":\s*"([^"]+)"/g)].map((m) => [`/blog/${m[1]}`, m[2]]),
 );
 const today = new Date().toISOString().slice(0, 10);
-const pages = [...new Set(['/', '/home', '/deals', '/blog', '/privacy', '/sms-terms', ...prerendered])];
+const pages = [...new Set(['/', '/privacy', '/sms-terms', ...prerendered])];
 const priority = (p) => (p === '/home' ? '1.0' : p === '/' || p === '/blog' ? '0.8' : p.startsWith('/blog/') ? '0.6' : '0.7');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

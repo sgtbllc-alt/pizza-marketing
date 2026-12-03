@@ -1,8 +1,9 @@
 import { PushOptIn } from '../../shared/push-opt-in';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { CUSTOMER_SIGNED_UP_KEY, safeNextUrl } from '../../core/guards/customer-signup-guard';
 import { SeoService } from '../../core/seo/seo.service';
 import { PUSH_PROMPT_DISMISSED_KEY } from '../../shared/push-prompt';
 import { MarketingApiService } from '../../services/marketing-api.service';
@@ -19,6 +20,7 @@ export class SignupComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly marketingApi = inject(MarketingApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
 
   protected readonly status = signal<SignupStatus>('idle');
@@ -40,8 +42,8 @@ export class SignupComponent implements OnInit {
       path: '/',
     });
 
-    if (localStorage.getItem('customer_signed_up') === 'true') {
-      void this.router.navigate(['/home']);
+    if (localStorage.getItem(CUSTOMER_SIGNED_UP_KEY) === 'true') {
+      this.goToNextPage();
     }
   }
 
@@ -72,20 +74,25 @@ export class SignupComponent implements OnInit {
       })
       .subscribe({
         next: (response) => {
-          localStorage.setItem('customer_signed_up', 'true');
+          localStorage.setItem(CUSTOMER_SIGNED_UP_KEY, 'true');
           localStorage.setItem('customer_phone', normalizedPhone);
           // A fresh signup should always be offered notifications on the next page.
           localStorage.removeItem(PUSH_PROMPT_DISMISSED_KEY);
           this.status.set('success');
           this.statusMessage.set(response.message || (smsConsent ? 'You are signed up. Check your phone for a text from us.' : 'You are signed up.'));
           this.signupForm.reset({ name: '', phone: '', smsConsent: false });
-          void this.router.navigate(['/home']);
+          this.goToNextPage();
         },
         error: (error: Error) => {
           this.status.set('error');
           this.statusMessage.set(error.message);
         },
       });
+  }
+
+  /** The page the visitor asked for before signing up (from a direct link), otherwise Home. */
+  private goToNextPage(): void {
+    void this.router.navigateByUrl(safeNextUrl(this.route.snapshot.queryParamMap.get('next')), { replaceUrl: true });
   }
 
   protected hasError(controlName: 'name' | 'phone'): boolean {
